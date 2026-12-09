@@ -155,7 +155,7 @@
   .none { grid-column:1/-1; text-align:center; color:#444; padding:24px 0; font-weight:600; }
 
   /* ---- compact booking screen: everything fits without scrolling ---- */
-  body { padding-top:12px; padding-bottom:200px; }
+  body { padding-top:12px; padding-bottom:110px; }
   header { margin-bottom:4px; }
   .brand img { height:44px; }
   h1 { font-size:21px; margin:2px 0 10px; letter-spacing:.2px; }
@@ -173,7 +173,7 @@
   .closedbar { margin-bottom:10px; padding:10px 13px; font-size:13px; }
 
   /* ---- fare + Book bar, always above the tab bar ---- */
-  .cta { position:fixed; left:14px; right:14px; bottom:calc(max(14px, env(safe-area-inset-bottom)) + 74px); z-index:6; background:var(--dark); border-radius:22px;
+  .cta { position:relative; margin-top:12px; background:var(--dark); border-radius:22px;
          padding:10px 10px 10px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 10px 26px rgba(0,0,0,.3); }
   .cta[hidden] { display:none; }
   .cta .result { flex:1; min-width:0; margin:0; padding:0; background:none; border-radius:0; text-align:left; }
@@ -224,6 +224,12 @@
   <div class="tnote" id="tnote"></div>
 </div>
 
+<div class="cta" id="cta">
+  <div class="result" id="result"><div class="hint">Pick where from and where to 👆</div></div>
+  <button class="book" id="book" disabled>🚗 Book</button>
+</div>
+
+
 
 <h2 id="ffh">Fares from your pickup</h2>
 <div id="ff"></div>
@@ -245,11 +251,6 @@
   <div id="mebody"></div>
   <button class="book" id="editme">✏️ Update my details in chat</button>
   <button class="book" id="addhome" hidden style="background:rgba(255,255,255,.8);color:#181819;box-shadow:none">📲 Add HUBER to your home screen</button>
-</div>
-
-<div class="cta" id="cta">
-  <div class="result" id="result"><div class="hint">Pick where from and where to 👆</div></div>
-  <button class="book" id="book" disabled>🚗 Book</button>
 </div>
 
 <nav class="tabbar" id="tabbar">

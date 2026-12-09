@@ -17,8 +17,12 @@
   body { margin:0; font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-weight:500; background:var(--yel); color:var(--dark); min-height:100vh; padding:16px 16px 40px; }
   button, input { font-family:inherit; }
   header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-  .brand { font-weight:800; font-size:26px; letter-spacing:.5px; }
-  .brand span { display:inline-block; transform:skewX(-8deg); }
+  .brand img { height:54px; width:auto; display:block; }
+  .splash { position:fixed; inset:0; z-index:50; background:#FFD23F; display:flex; align-items:center; justify-content:center; transition:opacity .45s ease, visibility 0s linear .45s; }
+  .splash.hide { opacity:0; visibility:hidden; }
+  .splash img { width:150px; height:auto; animation:logoin .7s cubic-bezier(.22,.9,.3,1) both; }
+  @keyframes logoin { from { opacity:0; transform:translateX(-30px) scale(.9); } to { opacity:1; transform:none; } }
+  .foot img { height:30px; display:block; margin:0 auto 8px; opacity:.9; }
   .open { background:var(--dark); color:#fff; border-radius:99px; padding:7px 14px; font-weight:700; font-size:12px; display:flex; align-items:center; gap:7px; }
   .open i { width:10px; height:10px; border-radius:50%; background:#22c55e; display:inline-block; }
   h1 { font-size:28px; line-height:1.15; margin:6px 0 14px; font-weight:800; }
@@ -69,7 +73,7 @@
   .pl.sel { animation:pulse .22s ease; }
   .field.flash { animation:flash .6s ease; }
   .result.bump > * { animation:bump .35s cubic-bezier(.22,.9,.3,1); }
-  #ptitle.swap { animation:titleswap .3s ease; }
+  #ptitle.tswap { animation:titleswap .3s ease; }
   .grid { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   .ph { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
@@ -87,8 +91,9 @@
 </style>
 </head>
 <body>
+<div class="splash" id="splash"><img src="logo.png" alt="HUBER"></div>
 <header>
-  <div class="brand"><span>HUBER</span></div>
+  <div class="brand"><img src="logo.png" alt="HUBER"></div>
   <div class="open"><i></i>BOOKINGS OPEN</div>
 </header>
 <h1>Campus rides.<br>Know your fare.</h1>
@@ -117,7 +122,7 @@
 <h2>Fare chart</h2>
 <table id="chart"></table>
 
-<div class="foot">Night fare: 10 PM – 6 AM, minimum ₹<span id="nm"></span> · Ride safe. Ride HUBER.</div>
+<div class="foot"><img src="logo.png" alt="">Night fare: 10 PM – 6 AM, minimum ₹<span id="nm"></span> · Ride safe. Ride HUBER.</div>
 
 <div class="sheet" id="sheet">
   <div class="panel">
@@ -163,7 +168,7 @@
   }
   function setTitle() {
     var t = $("ptitle"); t.textContent = picking === "from" ? "Pick your pickup" : "Pick your drop-off";
-    t.classList.remove("swap"); void t.offsetWidth; t.classList.add("swap");
+    t.classList.remove("tswap"); void t.offsetWidth; t.classList.add("tswap");
   }
   function openSheet(which) {
     picking = which; tab = 0; $("q").value = ""; setTitle();
@@ -253,6 +258,7 @@
     else alert("Open @HuberBooking_bot in Telegram and tap 🚗 Book a Ride");
   };
   compute();
+  setTimeout(function () { $("splash").classList.add("hide"); }, 900);
 })();
 </script>
 </body>

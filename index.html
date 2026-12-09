@@ -94,10 +94,25 @@
   .csum .big { font-size:30px; font-weight:800; line-height:1.2; }
   .cnote { text-align:center; font-size:12px; color:#555; margin-top:10px; font-weight:500; }
   body { padding-bottom:96px; }
-  .tabbar { position:fixed; left:12px; right:12px; bottom:max(12px, env(safe-area-inset-bottom)); z-index:5; background:var(--dark); border-radius:99px; display:flex; padding:6px; box-shadow:0 10px 26px rgba(0,0,0,.3); }
-  .tabbar button { flex:1; border:0; background:transparent; color:#cfcfcf; font-size:13px; font-weight:600; padding:10px 4px; border-radius:99px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
-  .tabbar button span { font-size:18px; line-height:1; }
-  .tabbar button.on { background:var(--yel); color:var(--dark); }
+  .tabbar { position:fixed; left:14px; right:14px; bottom:max(14px, env(safe-area-inset-bottom)); z-index:5; display:flex; padding:6px; border-radius:99px;
+            background:linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.12));
+            -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+            border:1px solid rgba(255,255,255,.55);
+            box-shadow:0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.15); }
+  .glass { position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px) / 3); border-radius:99px; pointer-events:none;
+           background:linear-gradient(160deg, rgba(255,255,255,.75), rgba(255,255,255,.28));
+           -webkit-backdrop-filter:blur(8px) saturate(160%); backdrop-filter:blur(8px) saturate(160%);
+           box-shadow:0 6px 16px rgba(0,0,0,.18), inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.35);
+           transform:translateX(calc(var(--i, 0) * 100%)); transition:transform .5s cubic-bezier(.34,1.45,.5,1); }
+  .glass.go { animation:squish .5s ease; }
+  @keyframes squish { 0% { scale:1 1; } 35% { scale:1.16 .9; } 100% { scale:1 1; } }
+  .tabbar button { position:relative; z-index:1; flex:1; border:0; background:transparent; color:#2a2a2b; font-size:12.5px; font-weight:600; padding:9px 4px; border-radius:99px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:color .25s ease; }
+  .tabbar button span { font-size:19px; line-height:1; transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .tabbar button.on { color:#000; font-weight:800; }
+  .tabbar button.on span { transform:scale(1.18); }
+  .open.closed { background:#8a1f11; }
+  .open.closed i { background:#ff6b5e; }
+  .closedbar { background:#fff; border-radius:18px; padding:13px 15px; margin-bottom:14px; font-weight:600; font-size:14px; color:#8a1f11; box-shadow:0 2px 8px rgba(0,0,0,.1); border-left:6px solid #c0392b; }
   .view[hidden] { display:none; }
   .view { animation:pop .3s cubic-bezier(.22,.9,.3,1) both; }
   .pagetitle { font-size:26px; font-weight:800; margin:6px 0 14px; }
@@ -140,10 +155,11 @@
 <div class="splash" id="splash"><img src="logo.png" alt="HUBER"></div>
 <header>
   <div class="brand"><img src="logo.png" alt="HUBER"></div>
-  <div class="open"><i></i>BOOKINGS OPEN</div>
+  <div class="open" id="openpill"><i></i><span id="opentxt">BOOKINGS OPEN</span></div>
 </header>
 <div class="view" id="v-book">
 <h1>CAMPUS RIDES..<br>For UoH</h1>
+<div class="closedbar" id="closedbar" hidden></div>
 
 <div class="card">
   <span class="lbl">From</span>
@@ -191,6 +207,7 @@
 </div>
 
 <nav class="tabbar" id="tabbar">
+  <div class="glass" id="glass"></div>
   <button data-v="book" class="on"><span>🚗</span>Book</button>
   <button data-v="rides"><span>📊</span>My Rides</button>
   <button data-v="me"><span>👤</span>Profile</button>
@@ -319,11 +336,21 @@
   }
   function showView(v) {
     ["book", "rides", "me"].forEach(function (x) { $("v-" + x).hidden = x !== v; });
-    Array.prototype.forEach.call($("tabbar").children, function (b) { b.classList.toggle("on", b.dataset.v === v); });
+    var names = ["book", "rides", "me"], g = $("glass");
+    Array.prototype.forEach.call($("tabbar").children, function (b) { if (b.dataset && b.dataset.v) b.classList.toggle("on", b.dataset.v === v); });
+    g.style.setProperty("--i", names.indexOf(v)); g.classList.remove("go"); void g.offsetWidth; g.classList.add("go");
     window.scrollTo(0, 0);
   }
-  $("tabbar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) showView(b.dataset.v); });
+  $("tabbar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.v) showView(b.dataset.v); });
   renderRides(); renderMe();
+
+  // bookings closed by the admin (the bot puts this in the link every time it sends the menu keyboard)
+  var closed = !!(snap && snap.o === 0);
+  if (closed) {
+    $("openpill").classList.add("closed"); $("opentxt").textContent = "BOOKINGS CLOSED";
+    var cb = $("closedbar"); cb.hidden = false;
+    cb.innerHTML = "🚧 Bookings are not open at the moment." + (snap.m ? "<br>" + esc(snap.m) : "") + "<br>We'll let you know as soon as they open! 💛";
+  }
 
   var MIN_AHEAD = 15, MAX_AHEAD = 24 * 60;     // same limits as the bot
   function targetDate() {
@@ -371,7 +398,7 @@
     box.innerHTML = "<div class='amt'>₹" + fare + "</div><div class='sub'>" + a + " → " + b + " · about " + r.km + " km</div>" +
       (night ? "<div class='night'>🌙 Night fare applies</div>" : "") +
       (state.pax === 2 ? "<div class='sub'>includes ₹" + r.extra + " for 2 riders</div>" : "");
-    btn.disabled = !!tp; btn.textContent = "🚗 Book this ride · ₹" + fare;
+    btn.disabled = !!tp || closed; btn.textContent = closed ? "🚧 Bookings are closed" : "🚗 Book this ride · ₹" + fare;
     state.lastFare = fare;
     box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
   }
@@ -440,7 +467,7 @@
   // ---- booking: confirm sheet, then hand the choice to the bot (Telegram sendData) ----
   function closeConfirm() { $("csheet").classList.remove("show"); document.body.classList.remove("lock"); }
   $("book").onclick = function () {
-    if (timeProblem() || !state.from || !state.to) return;
+    if (closed || timeProblem() || !state.from || !state.to) return;
     $("csum").innerHTML = "<div class='big'>₹" + state.lastFare + "</div><b>" + state.from + "</b> → <b>" + state.to + "</b><br>🕒 " + whenLabel() +
       "<br>👥 " + (state.pax === 2 ? "2 riders" : "1 rider") + (isNight() ? "<br>🌙 Night fare applies" : "");
     document.body.classList.add("lock"); $("csheet").classList.add("show");

@@ -6,43 +6,66 @@
 <meta name="theme-color" content="#FFD23F">
 <title>HUBER – Campus Rides</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="data.js"></script>
 <style>
   :root { --yel:#FFD23F; --dark:#181819; --pale:#FFE06A; --card:#fff; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--yel); color:var(--dark); min-height:100vh; padding:16px 16px 40px; }
-  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  body { margin:0; font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-weight:500; background:var(--yel); color:var(--dark); min-height:100vh; padding:16px 16px 40px; }
+  button, input { font-family:inherit; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
   .brand { font-weight:800; font-size:26px; letter-spacing:.5px; }
   .brand span { display:inline-block; transform:skewX(-8deg); }
-  .open { background:var(--dark); color:#fff; border-radius:99px; padding:7px 14px; font-weight:700; font-size:13px; display:flex; align-items:center; gap:7px; }
+  .open { background:var(--dark); color:#fff; border-radius:99px; padding:7px 14px; font-weight:700; font-size:12px; display:flex; align-items:center; gap:7px; }
   .open i { width:10px; height:10px; border-radius:50%; background:#22c55e; display:inline-block; }
-  h1 { font-size:30px; line-height:1.1; margin:6px 0 14px; font-weight:800; }
+  h1 { font-size:28px; line-height:1.15; margin:6px 0 14px; font-weight:800; }
   .card { background:var(--card); border-radius:22px; padding:16px; box-shadow:0 6px 0 rgba(0,0,0,.12); }
-  label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; opacity:.6; display:block; margin:4px 0 6px; }
-  select { width:100%; font-size:17px; font-weight:600; padding:13px 12px; border:2px solid var(--dark); border-radius:14px; background:#fff; color:var(--dark); appearance:none; -webkit-appearance:none;
-           background-image:linear-gradient(45deg,transparent 50%,var(--dark) 50%),linear-gradient(135deg,var(--dark) 50%,transparent 50%); background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%; background-size:6px 6px; background-repeat:no-repeat; }
+  .lbl { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:#444; display:block; margin:2px 0 6px; }
+  .field { width:100%; text-align:left; font-size:17px; font-weight:600; padding:13px 14px; border:2px solid var(--dark); border-radius:14px; background:#fff; color:var(--dark); display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+  .field.empty { color:#555; font-weight:500; }
+  .field::after { content:"›"; font-size:24px; line-height:1; transform:rotate(90deg); }
   .swapwrap { display:flex; justify-content:center; margin:8px 0 2px; }
   .swap { background:var(--dark); color:var(--yel); border:0; border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:800; cursor:pointer; }
   .row { display:flex; gap:10px; margin-top:12px; }
-  .seg { flex:1; display:flex; background:#f1f1f1; border-radius:14px; padding:4px; }
+  .seg { flex:1; display:flex; background:#ececec; border-radius:14px; padding:4px; }
   .seg button { flex:1; border:0; background:transparent; font-weight:700; font-size:14px; padding:10px 4px; border-radius:11px; color:var(--dark); cursor:pointer; }
   .seg button.on { background:var(--dark); color:var(--yel); }
   .result { margin-top:14px; background:var(--dark); color:var(--yel); border-radius:22px; padding:18px; text-align:center; }
-  .result .amt { font-size:56px; font-weight:800; line-height:1; }
-  .result .sub { color:#fff; opacity:.85; margin-top:8px; font-size:14px; }
-  .result .night { display:inline-block; margin-top:10px; background:#312e81; color:#fff; border-radius:99px; padding:5px 12px; font-size:12px; font-weight:700; }
-  .hint { text-align:center; padding:14px 0 4px; font-weight:600; opacity:.7; }
-  .book { margin-top:14px; width:100%; border:0; background:#fff; color:var(--dark); font-size:17px; font-weight:800; padding:15px; border-radius:16px; box-shadow:0 5px 0 rgba(0,0,0,.18); cursor:pointer; }
-  .book:disabled { opacity:.5; }
-  h2 { font-size:16px; margin:22px 0 10px; }
+  .result .amt { font-size:56px; font-weight:800; line-height:1.1; }
+  .result .sub { color:#fff; margin-top:6px; font-size:14px; font-weight:500; }
+  .result .night { display:inline-block; margin-top:10px; background:#4338ca; color:#fff; border-radius:99px; padding:5px 12px; font-size:12px; font-weight:700; }
+  .hint { color:#fff; font-weight:600; font-size:15px; padding:14px 0; }
+  .book { margin-top:14px; width:100%; border:0; background:var(--dark); color:var(--yel); font-size:17px; font-weight:700; padding:15px; border-radius:16px; box-shadow:0 5px 0 rgba(0,0,0,.25); cursor:pointer; }
+  .book:disabled { background:#fff; color:#555; box-shadow:0 5px 0 rgba(0,0,0,.12); cursor:default; }
+  h2 { font-size:16px; margin:22px 0 10px; font-weight:700; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { background:var(--pale); border:2px solid var(--dark); border-radius:99px; padding:8px 13px; font-weight:700; font-size:13px; cursor:pointer; }
+  .chip { background:var(--pale); border:2px solid var(--dark); border-radius:99px; padding:8px 13px; font-weight:600; font-size:13px; cursor:pointer; color:var(--dark); }
   table { width:100%; border-collapse:collapse; background:#fff; border-radius:16px; overflow:hidden; }
-  td, th { padding:10px 12px; text-align:left; font-size:14px; border-bottom:1px solid #eee; }
-  th { background:var(--dark); color:var(--yel); }
+  td, th { padding:10px 14px; text-align:left; font-size:14px; border-bottom:1px solid #eee; }
+  th { background:var(--dark); color:var(--yel); font-weight:700; }
+  td:last-child { font-weight:700; }
   tr:last-child td { border-bottom:0; }
-  .foot { text-align:center; margin-top:22px; font-size:12px; font-weight:600; opacity:.65; }
+  .foot { text-align:center; margin-top:22px; font-size:12px; font-weight:600; color:#333; }
+
+  /* place picker (bottom sheet) */
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:10; }
+  .sheet.show { display:block; }
+  .panel { position:absolute; left:0; right:0; bottom:0; height:88%; background:#fff; border-radius:24px 24px 0 0; display:flex; flex-direction:column; padding:14px 14px 0; }
+  .ph { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .ph b { font-size:18px; font-weight:800; }
+  .x { border:0; background:#ececec; border-radius:50%; width:36px; height:36px; font-size:18px; font-weight:700; cursor:pointer; color:var(--dark); }
+  .search { width:100%; border:2px solid var(--dark); border-radius:14px; padding:12px 14px; font-size:16px; font-weight:500; margin-bottom:10px; outline:none; }
+  .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:0 0 auto; border:2px solid var(--dark); background:#fff; color:var(--dark); border-radius:99px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .tab.on { background:var(--dark); color:var(--yel); }
+  .grid { overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 0 24px; align-content:start; flex:1; }
+  .pl { border:2px solid var(--dark); background:var(--pale); color:var(--dark); border-radius:14px; padding:13px 10px; font-size:14px; font-weight:700; cursor:pointer; text-align:center; }
+  .pl.sel { background:var(--dark); color:var(--yel); }
+  .none { grid-column:1/-1; text-align:center; color:#444; padding:24px 0; font-weight:600; }
 </style>
 </head>
 <body>
@@ -53,11 +76,11 @@
 <h1>Campus rides.<br>Know your fare.</h1>
 
 <div class="card">
-  <label for="from">From</label>
-  <select id="from"></select>
+  <span class="lbl">From</span>
+  <button class="field empty" id="from">Choose pickup…</button>
   <div class="swapwrap"><button class="swap" id="swap" aria-label="Swap">⇅</button></div>
-  <label for="to">To</label>
-  <select id="to"></select>
+  <span class="lbl">To</span>
+  <button class="field empty" id="to">Choose drop-off…</button>
 
   <div class="row">
     <div class="seg" id="pax"><button data-v="1" class="on">1 rider</button><button data-v="2">2 riders</button></div>
@@ -67,9 +90,7 @@
   </div>
 </div>
 
-<div class="result" id="result">
-  <div class="hint" style="color:#fff">Pick where from and where to 👆</div>
-</div>
+<div class="result" id="result"><div class="hint">Pick where from and where to 👆</div></div>
 <button class="book" id="book" disabled>🚗 Book this ride in chat</button>
 
 <h2>Popular routes</h2>
@@ -80,22 +101,65 @@
 
 <div class="foot">Night fare: 10 PM – 6 AM, minimum ₹<span id="nm"></span> · Ride safe. Ride HUBER.</div>
 
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <div class="ph"><b id="ptitle">Pick a place</b><button class="x" id="pclose" aria-label="Close">✕</button></div>
+    <input class="search" id="q" type="search" placeholder="🔍 Search a place…" autocomplete="off">
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   var D = window.HUBER_DATA, tg = window.Telegram && Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#FFD23F"); tg.setBackgroundColor("#FFD23F"); } catch (e) {} }
   var $ = function (id) { return document.getElementById(id); };
-  var fromEl = $("from"), toEl = $("to"), state = { pax: 1, when: "auto" };
+  var state = { pax: 1, when: "auto", from: "", to: "" }, picking = null, tab = 0;
 
-  function fill(sel, placeholder) {
-    sel.innerHTML = "<option value=''>" + placeholder + "</option>";
-    D.categories.forEach(function (c) {
-      var g = document.createElement("optgroup"); g.label = c.title;
-      c.places.forEach(function (p) { var o = document.createElement("option"); o.value = o.textContent = p; g.appendChild(o); });
-      sel.appendChild(g);
+  var tabsData = [{ title: "⭐ Popular", places: D.popular }].concat(D.categories);
+
+  function renderTabs() {
+    $("tabs").innerHTML = "";
+    tabsData.forEach(function (t, i) {
+      var b = document.createElement("button"); b.className = "tab" + (i === tab ? " on" : ""); b.textContent = t.title;
+      b.onclick = function () { tab = i; $("q").value = ""; renderTabs(); renderGrid(); };
+      $("tabs").appendChild(b);
     });
   }
-  fill(fromEl, "Choose pickup…"); fill(toEl, "Choose drop-off…");
+  function renderGrid() {
+    var q = $("q").value.trim().toLowerCase(), list;
+    if (q) {
+      list = []; D.categories.forEach(function (c) { c.places.forEach(function (p) { if (p.toLowerCase().indexOf(q) > -1 && list.indexOf(p) < 0) list.push(p); }); });
+    } else list = tabsData[tab].places;
+    var g = $("grid"); g.innerHTML = "";
+    if (!list.length) { g.innerHTML = "<div class='none'>No place found</div>"; return; }
+    list.forEach(function (p) {
+      var b = document.createElement("button"); b.className = "pl" + (state[picking] === p ? " sel" : ""); b.textContent = p;
+      b.onclick = function () { choose(p); };
+      g.appendChild(b);
+    });
+  }
+  function openSheet(which) {
+    picking = which; tab = 0; $("q").value = "";
+    $("ptitle").textContent = which === "from" ? "Pick your pickup" : "Pick your drop-off";
+    renderTabs(); renderGrid(); $("sheet").classList.add("show");
+  }
+  function closeSheet() { $("sheet").classList.remove("show"); picking = null; }
+  function choose(p) {
+    var which = picking; state[which] = p; closeSheet(); showFields(); compute();
+    if (which === "from" && !state.to) setTimeout(function () { openSheet("to"); }, 150);   // go straight on to the drop-off
+  }
+  function showFields() {
+    [["from", "Choose pickup…"], ["to", "Choose drop-off…"]].forEach(function (x) {
+      var el = $(x[0]); el.textContent = state[x[0]] || x[1]; el.classList.toggle("empty", !state[x[0]]);
+    });
+  }
+  $("from").onclick = function () { openSheet("from"); };
+  $("to").onclick = function () { openSheet("to"); };
+  $("pclose").onclick = closeSheet;
+  $("sheet").addEventListener("click", function (e) { if (e.target === $("sheet")) closeSheet(); });
+  $("q").addEventListener("input", renderGrid);
 
   function isNight() {
     if (state.when === "night") return true;
@@ -103,18 +167,16 @@
     var h = new Date().getHours();
     return h >= D.nightStart || h < D.nightEnd;
   }
-
   function route(a, b) {
     if (a === b) return { km: 0, base: D.slabs[0][1], extra: 0 };
     var r = D.pairs[[a, b].sort().join("|")];
     return r ? { km: r[0], base: r[1], extra: r[2] } : null;
   }
-
   function compute() {
-    var a = fromEl.value, b = toEl.value, box = $("result"), btn = $("book");
-    if (!a || !b) { box.innerHTML = "<div class='hint' style='color:#fff'>Pick where from and where to 👆</div>"; btn.disabled = true; return; }
+    var a = state.from, b = state.to, box = $("result"), btn = $("book");
+    if (!a || !b) { box.innerHTML = "<div class='hint'>Pick where from and where to 👆</div>"; btn.disabled = true; return; }
     var r = route(a, b);
-    if (!r) { box.innerHTML = "<div class='hint' style='color:#fff'>Route not found</div>"; btn.disabled = true; return; }
+    if (!r) { box.innerHTML = "<div class='hint'>Route not found</div>"; btn.disabled = true; return; }
     var night = isNight(), fare = r.base;
     if (night) fare = Math.max(fare, D.nightMin);
     if (state.pax === 2) fare += r.extra;
@@ -123,9 +185,7 @@
       (state.pax === 2 ? "<div class='sub'>includes ₹" + r.extra + " for 2 riders</div>" : "");
     btn.disabled = false;
   }
-
-  [fromEl, toEl].forEach(function (s) { s.addEventListener("change", compute); });
-  $("swap").onclick = function () { var t = fromEl.value; fromEl.value = toEl.value; toEl.value = t; compute(); };
+  $("swap").onclick = function () { var t = state.from; state.from = state.to; state.to = t; showFields(); compute(); };
   function seg(id, key) {
     $(id).addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
@@ -135,20 +195,17 @@
   }
   seg("pax", "pax"); seg("when", "when");
 
-  // popular routes: every pair of popular spots, shortest first
-  var pop = D.popular, routes = [];
-  for (var i = 0; i < pop.length; i++) for (var j = i + 1; j < pop.length; j++) routes.push([pop[i], pop[j]]);
-  routes.forEach(function (p) {
-    var c = document.createElement("div"); c.className = "chip"; c.textContent = p[0] + " ⇄ " + p[1];
-    c.onclick = function () { fromEl.value = p[0]; toEl.value = p[1]; compute(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  var pop = D.popular;
+  for (var i = 0; i < pop.length; i++) for (var j = i + 1; j < pop.length; j++) (function (a, b) {
+    var c = document.createElement("div"); c.className = "chip"; c.textContent = a + " ⇄ " + b;
+    c.onclick = function () { state.from = a; state.to = b; showFields(); compute(); window.scrollTo({ top: 0, behavior: "smooth" }); };
     $("chips").appendChild(c);
-  });
+  })(pop[i], pop[j]);
 
-  // fare chart from the slabs
   var rows = "<tr><th>Distance</th><th>Fare</th></tr>", prev = 0;
   D.slabs.forEach(function (s, i) {
     var next = D.slabs[i + 1];
-    if (next && next[1] === s[1]) return;           // merge equal-price slabs
+    if (next && next[1] === s[1]) return;
     rows += "<tr><td>" + (prev === 0 ? "Up to " : prev + " – ") + s[0] + " km</td><td>₹" + s[1] + "</td></tr>";
     prev = s[0];
   });

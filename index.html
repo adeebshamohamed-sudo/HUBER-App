@@ -51,9 +51,27 @@
   .foot { text-align:center; margin-top:22px; font-size:12px; font-weight:600; color:#333; }
 
   /* place picker (bottom sheet) */
-  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:10; }
-  .sheet.show { display:block; }
-  .panel { position:absolute; left:0; right:0; bottom:0; height:88%; background:#fff; border-radius:24px 24px 0 0; display:flex; flex-direction:column; padding:14px 14px 0; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:10; opacity:0; visibility:hidden; transition:opacity .28s ease, visibility 0s linear .32s; }
+  .sheet.show { opacity:1; visibility:visible; transition:opacity .28s ease; }
+  .panel { position:absolute; left:0; right:0; bottom:0; height:88%; background:#fff; border-radius:24px 24px 0 0; display:flex; flex-direction:column; padding:10px 14px 0;
+           transform:translateY(100%); transition:transform .34s cubic-bezier(.22,.9,.3,1); will-change:transform; }
+  .sheet.show .panel { transform:translateY(0); }
+  .handle { width:42px; height:5px; border-radius:99px; background:#d4d4d4; margin:0 auto 10px; flex:0 0 auto; }
+  body.lock { overflow:hidden; position:fixed; width:100%; }
+  @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.94); } to { opacity:1; transform:none; } }
+  @keyframes pulse { 0% { transform:scale(1); } 45% { transform:scale(.92); } 100% { transform:scale(1); } }
+  @keyframes flash { 0% { background:#FFE06A; } 100% { background:#fff; } }
+  @keyframes bump { 0% { transform:scale(.9); opacity:.2; } 60% { transform:scale(1.06); } 100% { transform:none; opacity:1; } }
+  @keyframes titleswap { from { opacity:0; transform:translateX(18px); } to { opacity:1; transform:none; } }
+  .grid .pl, .grid .none { animation:pop .32s cubic-bezier(.22,.9,.3,1) both; animation-delay:calc(var(--i, 0) * 22ms); }
+  .pl:active, .chip:active, .tab:active, .field:active, .book:active, .swap:active { transform:scale(.96); }
+  .pl, .chip, .tab, .field, .book, .swap, .seg button { transition:transform .12s ease, background .2s ease, color .2s ease; }
+  .pl.sel { animation:pulse .22s ease; }
+  .field.flash { animation:flash .6s ease; }
+  .result.bump > * { animation:bump .35s cubic-bezier(.22,.9,.3,1); }
+  #ptitle.swap { animation:titleswap .3s ease; }
+  .grid { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   .ph { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
   .ph b { font-size:18px; font-weight:800; }
   .x { border:0; background:#ececec; border-radius:50%; width:36px; height:36px; font-size:18px; font-weight:700; cursor:pointer; color:var(--dark); }
@@ -103,6 +121,7 @@
 
 <div class="sheet" id="sheet">
   <div class="panel">
+    <div class="handle"></div>
     <div class="ph"><b id="ptitle">Pick a place</b><button class="x" id="pclose" aria-label="Close">✕</button></div>
     <input class="search" id="q" type="search" placeholder="🔍 Search a place…" autocomplete="off">
     <div class="tabs" id="tabs"></div>
@@ -113,7 +132,7 @@
 <script>
 (function () {
   var D = window.HUBER_DATA, tg = window.Telegram && Telegram.WebApp;
-  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#FFD23F"); tg.setBackgroundColor("#FFD23F"); } catch (e) {} }
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#181819"); tg.setBackgroundColor("#FFD23F"); } catch (e) {} }
   var $ = function (id) { return document.getElementById(id); };
   var state = { pax: 1, when: "auto", from: "", to: "" }, picking = null, tab = 0;
 
@@ -134,21 +153,37 @@
     } else list = tabsData[tab].places;
     var g = $("grid"); g.innerHTML = "";
     if (!list.length) { g.innerHTML = "<div class='none'>No place found</div>"; return; }
-    list.forEach(function (p) {
+    list.forEach(function (p, i) {
       var b = document.createElement("button"); b.className = "pl" + (state[picking] === p ? " sel" : ""); b.textContent = p;
-      b.onclick = function () { choose(p); };
+      b.style.setProperty("--i", Math.min(i, 14));
+      b.onclick = function () { choose(p, b); };
       g.appendChild(b);
     });
+    g.scrollTop = 0;
+  }
+  function setTitle() {
+    var t = $("ptitle"); t.textContent = picking === "from" ? "Pick your pickup" : "Pick your drop-off";
+    t.classList.remove("swap"); void t.offsetWidth; t.classList.add("swap");
   }
   function openSheet(which) {
-    picking = which; tab = 0; $("q").value = "";
-    $("ptitle").textContent = which === "from" ? "Pick your pickup" : "Pick your drop-off";
-    renderTabs(); renderGrid(); $("sheet").classList.add("show");
+    picking = which; tab = 0; $("q").value = ""; setTitle();
+    renderTabs(); renderGrid();
+    document.body.classList.add("lock"); $("sheet").classList.add("show");
   }
-  function closeSheet() { $("sheet").classList.remove("show"); picking = null; }
-  function choose(p) {
-    var which = picking; state[which] = p; closeSheet(); showFields(); compute();
-    if (which === "from" && !state.to) setTimeout(function () { openSheet("to"); }, 150);   // go straight on to the drop-off
+  function closeSheet() { $("sheet").classList.remove("show"); document.body.classList.remove("lock"); picking = null; busy = false; }
+  var busy = false;
+  function flash(id) { var el = $(id); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  function choose(p, btn) {
+    if (busy) return; busy = true;
+    var which = picking; state[which] = p;
+    Array.prototype.forEach.call($("grid").children, function (x) { x.classList.remove("sel"); });
+    btn.classList.add("sel");
+    setTimeout(function () {
+      showFields(); compute(); flash(which);
+      if (which === "from" && !state.to) {            // slide straight on to the drop-off inside the same panel
+        picking = "to"; tab = 0; $("q").value = ""; setTitle(); renderTabs(); renderGrid(); busy = false;
+      } else closeSheet();
+    }, 240);
   }
   function showFields() {
     [["from", "Choose pickup…"], ["to", "Choose drop-off…"]].forEach(function (x) {
@@ -184,6 +219,7 @@
       (night ? "<div class='night'>🌙 Night fare applies</div>" : "") +
       (state.pax === 2 ? "<div class='sub'>includes ₹" + r.extra + " for 2 riders</div>" : "");
     btn.disabled = false;
+    box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
   }
   $("swap").onclick = function () { var t = state.from; state.from = state.to; state.to = t; showFields(); compute(); };
   function seg(id, key) {

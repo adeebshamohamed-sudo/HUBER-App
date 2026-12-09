@@ -103,7 +103,7 @@
            background:linear-gradient(160deg, rgba(255,255,255,.75), rgba(255,255,255,.28));
            -webkit-backdrop-filter:blur(8px) saturate(160%); backdrop-filter:blur(8px) saturate(160%);
            box-shadow:0 6px 16px rgba(0,0,0,.18), inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.35);
-           transform:translateX(calc(var(--i, 0) * 100%)); transition:transform .5s cubic-bezier(.34,1.45,.5,1); }
+           transform:translateX(calc(var(--i, 1) * 100%)); transition:transform .5s cubic-bezier(.34,1.45,.5,1); }
   .glass.go { animation:squish .5s ease; }
   @keyframes squish { 0% { scale:1 1; } 35% { scale:1.16 .9; } 100% { scale:1 1; } }
   .tabbar button { position:relative; z-index:1; flex:1; border:0; background:transparent; color:#2a2a2b; font-size:12.5px; font-weight:600; padding:9px 4px; border-radius:99px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:color .25s ease; }
@@ -114,7 +114,11 @@
   .open.closed i { background:#ff6b5e; }
   .closedbar { background:#fff; border-radius:18px; padding:13px 15px; margin-bottom:14px; font-weight:600; font-size:14px; color:#8a1f11; box-shadow:0 2px 8px rgba(0,0,0,.1); border-left:6px solid #c0392b; }
   .view[hidden] { display:none; }
-  .view { animation:pop .3s cubic-bezier(.22,.9,.3,1) both; }
+  @keyframes inR { from { opacity:0; transform:translateX(80px); } to { opacity:1; transform:none; } }
+  @keyframes inL { from { opacity:0; transform:translateX(-80px); } to { opacity:1; transform:none; } }
+  .view.inR { animation:inR .4s cubic-bezier(.22,.9,.3,1) both; }
+  .view.inL { animation:inL .4s cubic-bezier(.22,.9,.3,1) both; }
+  html, body { overflow-x:hidden; }
   .pagetitle { font-size:26px; font-weight:800; margin:6px 0 14px; }
   .ride { background:#fff; border-radius:18px; padding:13px 15px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
   .ride .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -208,8 +212,8 @@
 
 <nav class="tabbar" id="tabbar">
   <div class="glass" id="glass"></div>
-  <button data-v="book" class="on"><span>🚗</span>Book</button>
   <button data-v="rides"><span>📊</span>My Rides</button>
+  <button data-v="book" class="on"><span>🚗</span>Book</button>
   <button data-v="me"><span>👤</span>Profile</button>
 </nav>
 
@@ -334,12 +338,15 @@
       "<div class='prow'><span>Phone</span><b>•••••• " + esc(snap.p) + "</b></div>" +
       "<div class='prow'><span>Number</span><b>" + (snap.v ? "✅ Verified" : "⚠️ Typed") + "</b></div></div></div>";
   }
+  var ORDER = ["rides", "book", "me"], current = "book";
   function showView(v) {
-    ["book", "rides", "me"].forEach(function (x) { $("v-" + x).hidden = x !== v; });
-    var names = ["book", "rides", "me"], g = $("glass");
+    if (v === current) return;
+    var dir = ORDER.indexOf(v) > ORDER.indexOf(current) ? "inR" : "inL";       // new screen slides in from the side it sits on
+    ORDER.forEach(function (x) { $("v-" + x).hidden = x !== v; });
+    var el = $("v-" + v); el.classList.remove("inR", "inL"); void el.offsetWidth; el.classList.add(dir);
     Array.prototype.forEach.call($("tabbar").children, function (b) { if (b.dataset && b.dataset.v) b.classList.toggle("on", b.dataset.v === v); });
-    g.style.setProperty("--i", names.indexOf(v)); g.classList.remove("go"); void g.offsetWidth; g.classList.add("go");
-    window.scrollTo(0, 0);
+    var g = $("glass"); g.style.setProperty("--i", ORDER.indexOf(v)); g.classList.remove("go"); void g.offsetWidth; g.classList.add("go");
+    current = v; window.scrollTo(0, 0);
   }
   $("tabbar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.v) showView(b.dataset.v); });
   renderRides(); renderMe();

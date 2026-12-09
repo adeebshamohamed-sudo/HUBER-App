@@ -231,9 +231,6 @@
 
 
 
-<h2 id="ffh">Fares from your pickup</h2>
-<div id="ff"></div>
-
 <h2>Fare chart</h2>
 <table id="chart"></table>
 
@@ -439,7 +436,6 @@
     return r ? { km: r[0], base: r[1], extra: r[2] } : null;
   }
   function compute() {
-    renderFinder();
     var a = state.from, b = state.to, box = $("result"), btn = $("book");
     var tp = timeProblem(), tn = $("tnote");
     tn.textContent = tp && state.when.kind === "at" && $("atTime").value ? "⚠️ " + tp : ""; tn.classList.toggle("show", !!tn.textContent);
@@ -478,34 +474,6 @@
     Array.prototype.forEach.call($("atDay").children, function (x) { x.classList.remove("on"); });
     b.classList.add("on"); state.when.day = b.dataset.v; compute();
   });
-
-  function fareFor(a, b) {
-    var r = route(a, b); if (!r) return null;
-    var f = r.base; if (isNight()) f = Math.max(f, D.nightMin);
-    if (state.pax === 2) f += r.extra;
-    return { fare: f, km: r.km };
-  }
-  function renderFinder() {
-    var box = $("ff"), a = state.from;
-    if (!a) { $("ffh").textContent = "Fares from your pickup"; box.innerHTML = "<div class='emptyff'>Choose a pickup above to see the fare to every place 👆</div>"; return; }
-    $("ffh").textContent = "Fares from " + a;
-    var all = []; D.categories.forEach(function (c) { c.places.forEach(function (p) { if (p !== a && all.indexOf(p) < 0) all.push(p); }); });
-    var groups = {};
-    all.forEach(function (p) { var f = fareFor(a, p); if (f) (groups[f.fare] = groups[f.fare] || []).push({ p: p, km: f.km }); });
-    box.innerHTML = "";
-    Object.keys(groups).map(Number).sort(function (x, y) { return x - y; }).forEach(function (k) {
-      var items = groups[k].sort(function (x, y) { return x.km - y.km; });
-      var g = document.createElement("div"); g.className = "grp";
-      g.innerHTML = "<div class='gh'><span class='gp'>₹" + k + "</span><span class='gk'>" + items.length + " place" + (items.length > 1 ? "s" : "") + " · " + items[0].km + "–" + items[items.length - 1].km + " km</span></div>";
-      var w = document.createElement("div"); w.className = "chips";
-      items.forEach(function (it) {
-        var c = document.createElement("div"); c.className = "chip"; c.textContent = it.p;
-        c.onclick = function () { state.to = it.p; showFields(); compute(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-        w.appendChild(c);
-      });
-      g.appendChild(w); box.appendChild(g);
-    });
-  }
 
   var rows = "<tr><th>Distance</th><th>Fare</th></tr>", prev = 0;
   D.slabs.forEach(function (s, i) {

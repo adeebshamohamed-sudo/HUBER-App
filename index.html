@@ -208,6 +208,7 @@
   <div class="pagetitle">👤 My Profile</div>
   <div id="mebody"></div>
   <button class="book" id="editme">✏️ Update my details in chat</button>
+  <button class="book" id="addhome" hidden style="background:rgba(255,255,255,.8);color:#181819;box-shadow:none">📲 Add HUBER to your home screen</button>
 </div>
 
 <nav class="tabbar" id="tabbar">
@@ -305,13 +306,16 @@
   $("q").addEventListener("input", renderGrid);
 
   // ---- the person's profile + last rides, put in the app link by the bot ----
-  var snap = null;
+  var snap = null, fromStore = false;
   try {
     var qd = new URLSearchParams(location.search).get("d");
+    if (!qd) { var saved = localStorage.getItem("huber_snap"); if (saved) { qd = saved; fromStore = true; } }   // e.g. opened from the home screen
     if (qd) { var bin = atob(qd.replace(/-/g, "+").replace(/_/g, "/")), u8 = new Uint8Array(bin.length);
       for (var bi = 0; bi < bin.length; bi++) u8[bi] = bin.charCodeAt(bi);
-      snap = JSON.parse(new TextDecoder().decode(u8)); }
+      snap = JSON.parse(new TextDecoder().decode(u8));
+      if (!fromStore) localStorage.setItem("huber_snap", qd); }
   } catch (e) { snap = null; }
+  var BOT = (snap && snap.b) || "";
   var STATUS = { done: ["✅ Completed", "done"], cancelled: ["🚫 Cancelled", "bad"], noshow: ["🚫 No-show", "bad"], expired: ["⌛ No driver available", "bad"],
                  pending: ["⏳ Waiting for a driver", "live"], unassigned: ["⏳ Finding a driver", "live"], accepted: ["🏍️ In progress", "live"] };
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -327,7 +331,7 @@
       h += "<div class='ride'><div class='top'><div class='route'>" + esc(r[1]) + " → " + esc(r[2]) + "</div><div class='fare'>₹" + esc(r[3]) + "</div></div>" +
            "<div class='meta'>" + esc(niceDay(r[0])) + " · " + esc(r[5]) + (r[6] ? " · " + esc(r[6]) : "") + "</div><span class='badge " + st[1] + "'>" + st[0] + "</span></div>";
     });
-    h += "<div class='asof'>As of " + esc(snap.t) + ". Tap below for the live status.</div>";
+    h += "<div class='asof'>As of " + esc(snap.t) + (fromStore ? " (last time you opened it from the chat)" : "") + ". Tap below for the live status.</div>";
     b.innerHTML = h;
   }
   function renderMe() {
@@ -481,28 +485,34 @@
   };
   $("cclose").onclick = closeConfirm;
   $("csheet").addEventListener("click", function (e) { if (e.target === $("csheet")) closeConfirm(); });
-  function sendToBot(payload, btn) {
+  function sendToBot(payload, btn, busyText) {
     if (!tg || !tg.sendData) { alert("Open this from the 🚗 Book a Ride button in the HUBER bot chat."); return false; }
-    if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) {      // opened from an inline/menu link: Telegram doesn't allow sendData there
-      var msg = "Please open the app with the 🚗 Book a Ride button at the bottom of the chat.";
-      (tg.showAlert ? tg.showAlert(msg) : alert(msg)); return false;
-    }
-    if (btn) { btn.disabled = true; btn.textContent = "Opening chat…"; }
-    tg.sendData(JSON.stringify(payload));
+    if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) { openChatHint(); return false; }   // inline/menu launch: Telegram doesn't allow sendData
+    var old = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = busyText || "Opening chat…"; }
+    tg.sendData(JSON.stringify(payload));          // Telegram closes the app and the bot answers in the chat
+    setTimeout(function () {                        // still here after a few seconds = it wasn't delivered (e.g. opened from the home screen)
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+      openChatHint();
+    }, 3500);
     return true;
+  }
+  function openChatHint() {
+    var msg = "To book or use live status, open the HUBER chat and tap the 🚗 Book a Ride button at the bottom.";
+    var go = function () { if (BOT && tg && tg.openTelegramLink) tg.openTelegramLink("https://t.me/" + BOT); };
+    if (tg && tg.showAlert) tg.showAlert(msg, go); else { alert(msg); go(); }
+  }
+  if (tg && tg.addToHomeScreen) {                  // Telegram 8.0+ : puts a HUBER icon on the phone's home screen
+    $("addhome").hidden = false;
+    $("addhome").onclick = function () { try { tg.addToHomeScreen(); } catch (e) {} };
+    try { tg.checkHomeScreenStatus(function (st) { if (st === "added") $("addhome").hidden = true; }); } catch (e) {}
   }
   $("liverides").onclick = function () { sendToBot({ v: 1, action: "rides" }, this); };
   $("editme").onclick = function () { sendToBot({ v: 1, action: "profile" }, this); };
   $("cgo").onclick = function () {
     var w = state.when.kind === "in" ? { "in": state.when.n } : { at: $("atTime").value, day: state.when.day };
     var payload = { v: 1, pickup: state.from, drop: state.to, pax: state.pax, when: w };
-    if (!tg || !tg.sendData) { alert("To book, open this from the 🚀 HUBER App button in the HUBER bot chat."); return; }
-    if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) {      // opened from an inline/menu link: Telegram doesn't allow sendData there
-      var msg = "To book, open the app with the 🚀 HUBER App button at the bottom of the chat.";
-      (tg.showAlert ? tg.showAlert(msg) : alert(msg)); return;
-    }
-    $("cgo").disabled = true; $("cgo").textContent = "Sending…";
-    tg.sendData(JSON.stringify(payload));          // Telegram closes the app and the bot books the ride
+    sendToBot(payload, $("cgo"), "Sending…");
   };
   compute();
   setTimeout(function () { $("splash").classList.add("hide"); }, 900);

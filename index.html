@@ -162,8 +162,8 @@
   .card { padding:12px 14px; }
   .lbl { margin:0 0 4px; font-size:11px; }
   .field { padding:12px 14px; font-size:16px; }
-  .swapwrap { height:0; margin:0; position:relative; z-index:2; justify-content:flex-end; }
-  .swap { position:relative; top:-12px; right:6px; width:38px; height:38px; font-size:18px; }
+  .swapwrap { height:0; margin:0; position:relative; z-index:2; justify-content:center; }
+  .swap { position:relative; top:-12px; width:38px; height:38px; font-size:18px; }
   #from + .swapwrap + .lbl { margin-top:10px; }
   .seg button { padding:8px 4px; }
   .row { margin-top:10px; }
@@ -191,6 +191,16 @@
            box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(255,255,255,.3); }
   .tabbar button { color:#f4f4f4; }
   .tabbar button.on { color:#181819; font-weight:800; }
+
+  .titlerow { display:flex; align-items:center; gap:10px; margin:16px 0 12px; flex-wrap:wrap; }
+  .titlerow h1 { margin:0; }
+  .uoh { background:var(--dark); color:var(--yel); border-radius:99px; padding:5px 13px; font-size:12.5px; font-weight:700; letter-spacing:.4px; }
+  .fw { position:relative; }
+  .fw.has .field { padding-right:52px; }
+  .fw.has .field::after { display:none; }
+  .clr { position:absolute; right:10px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; border:0; background:var(--dark); color:var(--yel); font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .clr[hidden] { display:none; }
+  .clr:active { transform:translateY(-50%) scale(.9); }
 </style>
 </head>
 <body>
@@ -200,15 +210,15 @@
   <div class="open" id="openpill"><i></i><span id="opentxt">BOOKINGS OPEN</span></div>
 </header>
 <div class="view" id="v-book">
-<h1>CAMPUS RIDES.. For UoH</h1>
+<div class="titlerow"><h1>CAMPUS RIDES..</h1><span class="uoh">For UoH</span></div>
 <div class="closedbar" id="closedbar" hidden></div>
 
 <div class="card">
   <span class="lbl">From</span>
-  <button class="field empty" id="from">Choose pickup…</button>
+  <div class="fw" id="fwfrom"><button class="field empty" id="from">Choose pickup…</button><button class="clr" id="clrfrom" hidden aria-label="Clear pickup">✕</button></div>
   <div class="swapwrap"><button class="swap" id="swap" aria-label="Swap">⇅</button></div>
   <span class="lbl">To</span>
-  <button class="field empty" id="to">Choose drop-off…</button>
+  <div class="fw" id="fwto"><button class="field empty" id="to">Choose drop-off…</button><button class="clr" id="clrto" hidden aria-label="Clear drop-off">✕</button></div>
 
   <div class="row">
     <div class="seg" id="pax"><button data-v="1" class="on">1 rider</button><button data-v="2">2 riders</button></div>
@@ -336,8 +346,11 @@
   function showFields() {
     [["from", "Choose pickup…"], ["to", "Choose drop-off…"]].forEach(function (x) {
       var el = $(x[0]); el.textContent = state[x[0]] || x[1]; el.classList.toggle("empty", !state[x[0]]);
+      $("fw" + x[0]).classList.toggle("has", !!state[x[0]]); $("clr" + x[0]).hidden = !state[x[0]];
     });
   }
+  $("clrfrom").onclick = function () { state.from = ""; showFields(); compute(); };     // clear, then pick again
+  $("clrto").onclick = function () { state.to = ""; showFields(); compute(); };
   $("from").onclick = function () { openSheet("from"); };
   $("to").onclick = function () { openSheet("to"); };
   $("pclose").onclick = closeSheet;

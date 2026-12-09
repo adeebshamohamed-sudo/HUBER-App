@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-var APP_VERSION = "20261210005912";
+var APP_VERSION = "20261210010859";
 (function () {     // the phone may hold an old copy of this page: ask for the newest version number and reload once if it differs
   try {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -214,9 +214,47 @@ var APP_VERSION = "20261210005912";
   .clr { position:absolute; right:10px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; border:0; background:var(--dark); color:var(--yel); font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .clr[hidden] { display:none; }
   .clr:active { transform:translateY(-50%) scale(.9); }
+
+  /* ---- polish ---- */
+  button, .field, .pl, .chip, .tab { touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  :focus-visible { outline:3px solid #181819; outline-offset:2px; }
+  .amt, .big, .stat b { font-variant-numeric:tabular-nums; }
+  @keyframes rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+  body.intro #v-book .titlerow { animation:rise .55s cubic-bezier(.22,.9,.3,1) .85s both; }
+  body.intro #v-book .card { animation:rise .55s cubic-bezier(.22,.9,.3,1) .95s both; }
+  body.intro #v-book .cta { animation:rise .55s cubic-bezier(.22,.9,.3,1) 1.05s both; }
+  body.intro .tabbar { animation:rise .55s cubic-bezier(.22,.9,.3,1) 1.15s both; }
+  .open i { animation:live 2s ease-out infinite; }
+  .open.closed i { animation:none; }
+  @keyframes live { 0% { box-shadow:0 0 0 0 rgba(34,197,94,.65); } 70%,100% { box-shadow:0 0 0 7px rgba(34,197,94,0); } }
+  .toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translate(-50%, 24px); z-index:60; max-width:86%;
+           background:var(--dark); color:#fff; padding:11px 18px; border-radius:99px; font-size:13.5px; font-weight:600; text-align:center;
+           box-shadow:0 10px 26px rgba(0,0,0,.35); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .22s ease, transform .3s cubic-bezier(.22,.9,.3,1), visibility 0s linear .3s; }
+  .toast.show { opacity:1; visibility:visible; transform:translate(-50%, 0); transition:opacity .22s ease, transform .3s cubic-bezier(.22,.9,.3,1); }
+  .pl.dis { opacity:.38; box-shadow:none; }
+  .again { display:flex; align-items:center; max-width:100%; margin:0 0 10px; padding:9px 14px; border:0; border-radius:99px; background:rgba(24,24,25,.9); color:var(--yel); font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.2); animation:pop .35s cubic-bezier(.22,.9,.3,1) both; }
+  .again[hidden] { display:none; }
+  .again span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .swap.spin { animation:spin .38s cubic-bezier(.22,.9,.3,1); }
+  @keyframes spin { from { rotate:0deg; } to { rotate:180deg; } }
+  .book.ready { animation:ready .7s ease; }
+  .cta .book.ready { animation:ready .7s ease; }
+  @keyframes ready { 0% { transform:scale(1); box-shadow:0 0 0 0 rgba(255,210,63,.8); } 40% { transform:scale(1.07); } 100% { transform:scale(1); box-shadow:0 0 0 14px rgba(255,210,63,0); } }
+  .ride { animation:pop .38s cubic-bezier(.22,.9,.3,1) both; animation-delay:calc(var(--i, 0) * 55ms); }
+  .rebook { display:block; margin-top:10px; width:100%; border:0; border-radius:12px; padding:9px; background:#F3F3F1; color:var(--dark); font-size:13px; font-weight:700; cursor:pointer; box-shadow:inset 0 0 0 1.5px #E2E2DE; }
+  .rebook:active { transform:scale(.97); }
+  .tl { margin:8px 0 10px; }
+  .tl .pt { display:flex; align-items:center; gap:12px; font-size:16px; font-weight:700; }
+  .tl .pt i { width:12px; height:12px; border-radius:50%; background:var(--dark); flex:0 0 auto; }
+  .tl .pt.d i { background:var(--yel); box-shadow:0 0 0 3px var(--dark); }
+  .tl .ln { width:2px; height:16px; background:repeating-linear-gradient(var(--dark) 0 4px, transparent 4px 7px); margin:3px 0 3px 5px; }
+  .meta2 { display:flex; flex-wrap:wrap; gap:7px; }
+  .meta2 span { background:#fff; border-radius:99px; padding:6px 12px; font-size:13px; font-weight:600; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .csum .big { margin-bottom:2px; }
+  .card { transition:box-shadow .25s ease; }
 </style>
 </head>
-<body>
+<body class="intro">
 <div class="splash" id="splash"><img src="logo.png" alt="HUBER"></div>
 <header>
   <div class="brand"><img src="logo.png" alt="HUBER"></div>
@@ -225,6 +263,7 @@ var APP_VERSION = "20261210005912";
 <div class="view" id="v-book">
 <div class="titlerow"><h1>CAMPUS RIDES..</h1><span class="uoh">For UoH</span></div>
 <div class="closedbar" id="closedbar" hidden></div>
+<button class="again" id="again" hidden><span id="againtxt"></span></button>
 
 <div class="card">
   <span class="lbl">From</span>
@@ -280,6 +319,8 @@ var APP_VERSION = "20261210005912";
   <button data-v="me"><span>👤</span>Profile</button>
 </nav>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="sheet" id="sheet">
   <div class="panel">
     <div class="handle"></div>
@@ -307,13 +348,57 @@ var APP_VERSION = "20261210005912";
   var $ = function (id) { return document.getElementById(id); };
   var state = { pax: 1, when: { kind: "in", n: 30, day: "today" }, from: "", to: "" }, picking = null, tab = 0;
 
-  var tabsData = [{ title: "⭐ Popular", places: D.popular }].concat(D.categories);
+  function hap(kind) {            // tiny phone vibrations (Telegram haptics)
+    try { var h = tg && tg.HapticFeedback; if (!h) return;
+      if (kind === "ok") h.notificationOccurred("success"); else if (kind === "err") h.notificationOccurred("error"); else h.selectionChanged(); } catch (e) {}
+  }
+  function toast(msg, good) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h);
+    toast.h = setTimeout(function () { t.classList.remove("show"); }, 2300); hap(good ? "ok" : "err");
+  }
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function remember(a, b, pax) {
+    var r = load("huber_recent", []).filter(function (x) { return x !== a && x !== b; });
+    r.unshift(b); r.unshift(a); save("huber_recent", r.slice(0, 6));
+    save("huber_last", { from: a, to: b, pax: pax });
+  }
+  var tabsData;
+  function buildTabs() {
+    var rc = load("huber_recent", []).filter(function (p) { return D.categories.some(function (c) { return c.places.indexOf(p) > -1; }); });
+    tabsData = (rc.length ? [{ title: "🕘 Recent", places: rc }] : []).concat([{ title: "⭐ Popular", places: D.popular }]).concat(D.categories);
+  }
+  buildTabs();
+  function backSync() {           // Telegram's own Back button closes whichever sheet is open
+    try { if (!tg || !tg.BackButton) return;
+      var o = $("sheet").classList.contains("show") || $("csheet").classList.contains("show");
+      if (o) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
+  }
+  try { if (tg && tg.BackButton) tg.BackButton.onClick(function () { if ($("csheet").classList.contains("show")) closeConfirm(); else closeSheet(); }); } catch (e) {}
+  var shown = 0, cuTok = 0;
+  function countUp(el, from, to) {
+    if (!el) return;
+    if (!from || from === to || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var t0 = Date.now(), tok = ++cuTok, dur = 380, frames = 0;
+    (function step() {
+      if (tok !== cuTok) return;
+      var k = Math.min(1, (Date.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      if (++frames > 40) { k = 1; e = 1; }
+      el.textContent = "₹" + Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })();
+  }
+  function updateAgain() {        // "repeat my last ride" shortcut while the route is still empty
+    var l = load("huber_last", null), a = $("again");
+    var ok = l && !state.from && !state.to && route(l.from, l.to) && !closed;
+    a.hidden = !ok; if (ok) $("againtxt").textContent = "↻ Repeat: " + l.from + " → " + l.to;
+  }
 
   function renderTabs() {
     $("tabs").innerHTML = "";
     tabsData.forEach(function (t, i) {
       var b = document.createElement("button"); b.className = "tab" + (i === tab ? " on" : ""); b.textContent = t.title;
-      b.onclick = function () { tab = i; $("q").value = ""; renderTabs(); renderGrid(); };
+      b.onclick = function () { hap(); tab = i; $("q").value = ""; renderTabs(); renderGrid(); };
       $("tabs").appendChild(b);
     });
   }
@@ -324,10 +409,11 @@ var APP_VERSION = "20261210005912";
     } else list = tabsData[tab].places;
     var g = $("grid"); g.innerHTML = "";
     if (!list.length) { g.innerHTML = "<div class='none'>No place found</div>"; return; }
+    var other = picking === "from" ? state.to : state.from;
     list.forEach(function (p, i) {
-      var b = document.createElement("button"); b.className = "pl" + (state[picking] === p ? " sel" : ""); b.textContent = p;
+      var b = document.createElement("button"); b.className = "pl" + (state[picking] === p ? " sel" : "") + (p === other ? " dis" : ""); b.textContent = p;
       b.style.setProperty("--i", Math.min(i, 14));
-      b.onclick = function () { choose(p, b); };
+      b.onclick = function () { if (p === other) { toast("Pickup and drop-off can't be the same"); return; } choose(p, b); };
       g.appendChild(b);
     });
     g.scrollTop = 0;
@@ -339,13 +425,13 @@ var APP_VERSION = "20261210005912";
   function openSheet(which) {
     picking = which; tab = 0; $("q").value = ""; setTitle();
     renderTabs(); renderGrid();
-    document.body.classList.add("lock"); $("sheet").classList.add("show");
+    document.body.classList.add("lock"); $("sheet").classList.add("show"); backSync();
   }
-  function closeSheet() { $("sheet").classList.remove("show"); document.body.classList.remove("lock"); picking = null; busy = false; }
+  function closeSheet() { $("sheet").classList.remove("show"); document.body.classList.remove("lock"); picking = null; busy = false; backSync(); }
   var busy = false;
   function flash(id) { var el = $(id); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
   function choose(p, btn) {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; hap();
     var which = picking; state[which] = p;
     Array.prototype.forEach.call($("grid").children, function (x) { x.classList.remove("sel"); });
     btn.classList.add("sel");
@@ -362,8 +448,8 @@ var APP_VERSION = "20261210005912";
       $("fw" + x[0]).classList.toggle("has", !!state[x[0]]); $("clr" + x[0]).hidden = !state[x[0]];
     });
   }
-  $("clrfrom").onclick = function () { state.from = ""; showFields(); compute(); };     // clear, then pick again
-  $("clrto").onclick = function () { state.to = ""; showFields(); compute(); };
+  $("clrfrom").onclick = function () { hap(); state.from = ""; showFields(); compute(); };     // clear, then pick again
+  $("clrto").onclick = function () { hap(); state.to = ""; showFields(); compute(); };
   $("from").onclick = function () { openSheet("from"); };
   $("to").onclick = function () { openSheet("to"); };
   $("pclose").onclick = closeSheet;
@@ -386,15 +472,18 @@ var APP_VERSION = "20261210005912";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function niceDay(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return d || ""; return +m[3] + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1]; }
   var NOSNAP = "<div class='emptyff'>Open the app with the <b>🚗 Book a Ride</b> button in the HUBER chat to see your details here.</div>";
+  function againBtn(r) {
+    return r[1] && r[2] && r[1] !== r[2] && route(r[1], r[2]) ? "<button class='rebook' data-f='" + esc(r[1]) + "' data-t='" + esc(r[2]) + "'>↻ Book this route again</button>" : "";
+  }
   function renderRides() {
     var b = $("ridesbody");
     if (!snap) { b.innerHTML = NOSNAP; $("liverides").style.display = "none"; return; }
     var h = "<div class='stat'><b>" + snap.d + "</b><span>rides completed</span></div>";
     if (!snap.x.length) h += "<div class='emptyff'>No rides yet. Book your first one! 🏍️</div>";
-    snap.x.forEach(function (r) {
+    snap.x.forEach(function (r, ri) {
       var st = STATUS[r[4]] || [r[4], ""];
-      h += "<div class='ride'><div class='top'><div class='route'>" + esc(r[1]) + " → " + esc(r[2]) + "</div><div class='fare'>₹" + esc(r[3]) + "</div></div>" +
-           "<div class='meta'>" + esc(niceDay(r[0])) + " · " + esc(r[5]) + (r[6] ? " · " + esc(r[6]) : "") + "</div><span class='badge " + st[1] + "'>" + st[0] + "</span></div>";
+      h += "<div class='ride' style='--i:" + Math.min(ri, 8) + "'><div class='top'><div class='route'>" + esc(r[1]) + " → " + esc(r[2]) + "</div><div class='fare'>₹" + esc(r[3]) + "</div></div>" +
+           "<div class='meta'>" + esc(niceDay(r[0])) + " · " + esc(r[5]) + (r[6] ? " · " + esc(r[6]) : "") + "</div><span class='badge " + st[1] + "'>" + st[0] + "</span>" + againBtn(r) + "</div>";
     });
     h += "<div class='asof'>As of " + esc(snap.t) + (fromStore ? " (last time you opened it from the chat)" : "") + ". Tap below for the live status.</div>";
     b.innerHTML = h;
@@ -418,7 +507,7 @@ var APP_VERSION = "20261210005912";
     $("cta").hidden = v !== "book";                  // the fare + Book bar belongs to the Book screen
     current = v; window.scrollTo(0, 0);
   }
-  $("tabbar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.v) showView(b.dataset.v); });
+  $("tabbar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.v) { hap(); showView(b.dataset.v); } });
   renderRides(); renderMe();
 
   // bookings closed by the admin (the bot puts this in the link every time it sends the menu keyboard)
@@ -462,10 +551,11 @@ var APP_VERSION = "20261210005912";
     return r ? { km: r[0], base: r[1], extra: r[2] } : null;
   }
   function compute() {
+    updateAgain();
     var a = state.from, b = state.to, box = $("result"), btn = $("book");
     var tp = timeProblem(), tn = $("tnote");
     tn.textContent = tp && state.when.kind === "at" && $("atTime").value ? "⚠️ " + tp : ""; tn.classList.toggle("show", !!tn.textContent);
-    if (!a || !b) { box.innerHTML = "<div class='hint'>Pick where from and where to 👆</div>"; btn.disabled = true; btn.textContent = closed ? "🚧 Closed" : "🚗 Book"; return; }
+    if (!a || !b) { box.innerHTML = "<div class='hint'>Pick where from and where to 👆</div>"; btn.disabled = true; btn.textContent = closed ? "🚧 Closed" : "🚗 Book"; shown = 0; return; }
     var r = route(a, b);
     if (!r) { box.innerHTML = "<div class='hint'>Route not found</div>"; btn.disabled = true; return; }
     var night = isNight(), fare = r.base;
@@ -473,24 +563,35 @@ var APP_VERSION = "20261210005912";
     if (state.pax === 2) fare += r.extra;
     box.innerHTML = "<div class='amt'>₹" + fare + "</div><div class='sub'>" + a + " → " + b + "</div><div class='sub2'>about " + r.km + " km" +
       (night ? " · 🌙 Night fare" : "") + (state.pax === 2 ? " · +₹" + r.extra + " for 2 riders" : "") + "</div>";
-    btn.disabled = !!tp || closed; btn.textContent = closed ? "🚧 Closed" : "🚗 Book";
-    state.lastFare = fare;
+    var was = btn.disabled; btn.disabled = !!tp || closed;
+    if (was && !btn.disabled) { btn.classList.remove("ready"); void btn.offsetWidth; btn.classList.add("ready"); }
+    btn.textContent = closed ? "🚧 Closed" : "🚗 Book";
+    state.lastFare = fare; var prevShown = shown; shown = fare;
     box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
+    countUp(box.querySelector(".amt"), prevShown, fare);
   }
-  $("swap").onclick = function () { var t = state.from; state.from = state.to; state.to = t; showFields(); compute(); };
+  $("swap").onclick = function () { hap(); var sw = this; sw.classList.remove("spin"); void sw.offsetWidth; sw.classList.add("spin"); var t = state.from; state.from = state.to; state.to = t; showFields(); compute(); };
   function seg(id, key) {
     $(id).addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       Array.prototype.forEach.call($(id).children, function (x) { x.classList.remove("on"); });
-      b.classList.add("on"); state[key] = key === "pax" ? +b.dataset.v : b.dataset.v; compute();
+      hap(); b.classList.add("on"); state[key] = key === "pax" ? +b.dataset.v : b.dataset.v; compute();
     });
   }
   seg("pax", "pax");
   $("times").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     Array.prototype.forEach.call($("times").children, function (x) { x.classList.remove("on"); });
-    b.classList.add("on");
-    if (b.dataset.n === "at") { state.when = { kind: "at", day: state.when.day || "today" }; $("atrow").classList.add("show"); }
+    b.classList.add("on"); hap();
+    if (b.dataset.n === "at") {
+      state.when = { kind: "at", day: state.when.day || "today" }; $("atrow").classList.add("show");
+      if (!$("atTime").value) {                     // start from a sensible time: ~30 min ahead, rounded up to a quarter hour
+        var d = new Date(Date.now() + 30 * 60000), nd = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+        $("atTime").value = (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+        state.when.day = d.getDate() !== nd.getDate() ? "tomorrow" : "today";
+        Array.prototype.forEach.call($("atDay").children, function (x) { x.classList.toggle("on", x.dataset.v === state.when.day); });
+      }
+    }
     else { state.when = { kind: "in", n: +b.dataset.n, day: "today" }; $("atrow").classList.remove("show"); }
     compute();
   });
@@ -498,7 +599,7 @@ var APP_VERSION = "20261210005912";
   $("atDay").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     Array.prototype.forEach.call($("atDay").children, function (x) { x.classList.remove("on"); });
-    b.classList.add("on"); state.when.day = b.dataset.v; compute();
+    hap(); b.classList.add("on"); state.when.day = b.dataset.v; compute();
   });
 
   var rows = "<tr><th>Distance</th><th>Fare</th></tr>", prev = 0;
@@ -512,12 +613,13 @@ var APP_VERSION = "20261210005912";
   $("chart").innerHTML = rows; $("nm").textContent = D.nightMin;
 
   // ---- booking: confirm sheet, then hand the choice to the bot (Telegram sendData) ----
-  function closeConfirm() { $("csheet").classList.remove("show"); document.body.classList.remove("lock"); }
+  function closeConfirm() { $("csheet").classList.remove("show"); document.body.classList.remove("lock"); backSync(); }
   $("book").onclick = function () {
     if (closed || timeProblem() || !state.from || !state.to) return;
-    $("csum").innerHTML = "<div class='big'>₹" + state.lastFare + "</div><b>" + state.from + "</b> → <b>" + state.to + "</b><br>🕒 " + whenLabel() +
-      "<br>👥 " + (state.pax === 2 ? "2 riders" : "1 rider") + (isNight() ? "<br>🌙 Night fare applies" : "");
-    document.body.classList.add("lock"); $("csheet").classList.add("show");
+    $("csum").innerHTML = "<div class='big'>₹" + state.lastFare + "</div><div class='tl'><div class='pt'><i></i><span>" + esc(state.from) + "</span></div><div class='ln'></div>" +
+      "<div class='pt d'><i></i><span>" + esc(state.to) + "</span></div></div><div class='meta2'><span>🕒 " + esc(whenLabel()) + "</span><span>👥 " +
+      (state.pax === 2 ? "2 riders" : "1 rider") + "</span>" + (isNight() ? "<span>🌙 Night fare</span>" : "") + "</div>";
+    document.body.classList.add("lock"); $("csheet").classList.add("show"); hap(); backSync();
   };
   $("cclose").onclick = closeConfirm;
   $("csheet").addEventListener("click", function (e) { if (e.target === $("csheet")) closeConfirm(); });
@@ -543,15 +645,22 @@ var APP_VERSION = "20261210005912";
     $("addhome").onclick = function () { try { tg.addToHomeScreen(); } catch (e) {} };
     try { tg.checkHomeScreenStatus(function (st) { if (st === "added") $("addhome").hidden = true; }); } catch (e) {}
   }
+  $("ridesbody").addEventListener("click", function (e) {
+    var b = e.target.closest(".rebook"); if (!b) return;
+    if (closed) { toast("Bookings are closed right now"); return; }
+    state.from = b.dataset.f; state.to = b.dataset.t; showFields(); compute(); showView("book"); setTimeout(function () { toast("Route filled in ✔ pick a time and book", true); }, 350);
+  });
   $("liverides").onclick = function () { sendToBot({ v: 1, action: "rides" }, this); };
   $("editme").onclick = function () { sendToBot({ v: 1, action: "profile" }, this); };
   $("cgo").onclick = function () {
     var w = state.when.kind === "in" ? { "in": state.when.n } : { at: $("atTime").value, day: state.when.day };
     var payload = { v: 1, pickup: state.from, drop: state.to, pax: state.pax, when: w };
+    remember(state.from, state.to, state.pax); hap("ok");
     sendToBot(payload, $("cgo"), "Sending…");
   };
   compute();
   setTimeout(function () { $("splash").classList.add("hide"); }, 900);
+  setTimeout(function () { document.body.classList.remove("intro"); }, 2000);
 })();
 </script>
 </body>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<title>HUBER – Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+var APP_VERSION = "20261210191044";
+(function () {     // the phone may hold an old copy of this page: ask for the newest version number and reload once if it differs
+  try {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.v && j.v !== APP_VERSION) {
+        var u = new URL(location.href);
+        if (u.searchParams.get("_v") !== j.v) { u.searchParams.set("_v", j.v); location.replace(u.toString()); }
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root { --yel:#FFD23F; --dark:#181819; --green:#16a34a; --amber:#d97706; --red:#c0392b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { overflow-x:hidden; }
+  body { margin:0; font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-weight:500; background:var(--yel); color:var(--dark); min-height:100vh; padding:12px 16px 110px; }
+  button { font-family:inherit; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  .num { font-variant-numeric:tabular-nums; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+  .brand img { height:44px; width:auto; display:block; }
+  .pill { background:var(--dark); color:#fff; border-radius:99px; padding:7px 14px; font-weight:700; font-size:12px; }
+  .view[hidden] { display:none; }
+  @keyframes inR { from { opacity:0; transform:translateX(80px); } to { opacity:1; transform:none; } }
+  @keyframes inL { from { opacity:0; transform:translateX(-80px); } to { opacity:1; transform:none; } }
+  .view.inR { animation:inR .4s cubic-bezier(.22,.9,.3,1) both; }
+  .view.inL { animation:inL .4s cubic-bezier(.22,.9,.3,1) both; }
+  @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
+  .pop { animation:pop .38s cubic-bezier(.22,.9,.3,1) both; animation-delay:calc(var(--i, 0) * 60ms); }
+  .hello { font-size:22px; font-weight:800; margin:12px 0 2px; }
+  .chip { display:inline-block; background:var(--dark); color:var(--yel); border-radius:99px; padding:5px 13px; font-size:12.5px; font-weight:700; margin-bottom:14px; }
+  .hero { background:var(--dark); color:#fff; border-radius:24px; padding:18px 18px 16px; box-shadow:0 10px 26px rgba(0,0,0,.3); }
+  .hero .k { font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:#cfcfcf; }
+  .hero .big { font-size:52px; font-weight:800; line-height:1.1; color:var(--yel); }
+  .hero .sub { font-size:13px; color:#e6e6e6; font-weight:600; margin-top:4px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px; }
+  .st { background:#fff; border-radius:18px; padding:12px 8px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .st b { display:block; font-size:21px; font-weight:800; line-height:1.15; }
+  .st span { font-size:11.5px; color:#555; font-weight:600; }
+  .card { background:#fff; border-radius:20px; padding:14px 16px; margin-top:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .card h3 { margin:0 0 8px; font-size:14px; font-weight:800; }
+  .live { background:#fff; border-radius:20px; padding:14px 16px; margin-top:12px; border-left:6px solid var(--green); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  .live .t { font-size:12px; font-weight:800; color:var(--green); letter-spacing:.6px; text-transform:uppercase; }
+  .live .r { font-size:16px; font-weight:800; margin-top:3px; }
+  .live .m { font-size:12.5px; color:#555; font-weight:600; margin-top:2px; }
+  .btn { display:block; width:100%; margin-top:12px; border:0; border-radius:99px; padding:15px; font-size:15.5px; font-weight:700; background:var(--dark); color:var(--yel); box-shadow:0 8px 18px rgba(0,0,0,.22); cursor:pointer; }
+  .btn.alt { background:rgba(255,255,255,.85); color:var(--dark); box-shadow:none; }
+  .btn:active, .st:active { transform:scale(.97); }
+  .btn { transition:transform .12s ease; }
+  .pagetitle { font-size:24px; font-weight:800; margin:10px 0 12px; }
+  .asof { text-align:center; font-size:12px; font-weight:600; color:#333; margin:12px 0 0; }
+  .empty { background:rgba(255,255,255,.8); border-radius:18px; padding:16px; text-align:center; font-weight:600; color:#333; }
+  /* weekly chart */
+  .bars { display:flex; align-items:flex-end; gap:8px; height:150px; padding-top:20px; }
+  .bar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; cursor:pointer; }
+  .bar i { display:block; width:100%; min-height:4px; border-radius:10px 10px 4px 4px; background:#d9d9d4; transform-origin:bottom; animation:grow .6s cubic-bezier(.22,.9,.3,1) both; animation-delay:calc(var(--i, 0) * 50ms); }
+  .bar.today i { background:var(--dark); }
+  .bar.sel i { background:var(--yel); box-shadow:0 0 0 2px var(--dark) inset; }
+  .bar em { font-style:normal; font-size:10.5px; font-weight:700; color:#444; margin-bottom:3px; height:14px; }
+  .bar u { text-decoration:none; font-size:11px; font-weight:700; color:#555; margin-top:5px; }
+  .bar.today u { color:var(--dark); }
+  @keyframes grow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+  .wk { display:flex; justify-content:space-between; margin-top:10px; font-size:13px; font-weight:600; color:#444; }
+  .wk b { color:var(--dark); font-weight:800; }
+  /* rides */
+  .ride { background:#fff; border-radius:18px; padding:12px 15px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .ride .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .ride .route { font-weight:700; font-size:14.5px; }
+  .ride .fare { font-weight:800; font-size:16px; }
+  .ride .meta { color:#555; font-size:12.5px; font-weight:600; margin-top:3px; }
+  .badge { display:inline-block; border-radius:99px; padding:3px 10px; font-size:11.5px; font-weight:700; margin-top:7px; background:#ececec; color:#333; }
+  .badge.done { background:#d9f7e3; color:#146c35; } .badge.live { background:var(--dark); color:var(--yel); } .badge.bad { background:#fde2e0; color:#8a1f11; }
+  /* dues */
+  .due { border-radius:22px; padding:18px; color:#fff; text-align:center; box-shadow:0 10px 26px rgba(0,0,0,.25); }
+  .due.ok { background:var(--green); } .due.soon { background:var(--amber); } .due.over, .due.limit { background:var(--red); } .due.admin { background:var(--dark); }
+  .due .k { font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; opacity:.9; }
+  .due .big { font-size:46px; font-weight:800; line-height:1.1; }
+  .due .sub { font-size:13px; font-weight:600; margin-top:2px; }
+  .meter { height:10px; background:#e7e7e2; border-radius:99px; overflow:hidden; margin:10px 0 4px; }
+  .meter i { display:block; height:100%; border-radius:99px; background:var(--green); width:0; transition:width .8s cubic-bezier(.22,.9,.3,1); }
+  .meter.soon i { background:var(--amber); } .meter.over i, .meter.limit i { background:var(--red); }
+  .row { display:flex; justify-content:space-between; padding:11px 2px; border-bottom:1px solid #eee; font-size:14.5px; }
+  .row:last-child { border-bottom:0; } .row span { color:#555; font-weight:600; } .row b { font-weight:700; }
+  .upi { display:flex; align-items:center; gap:10px; background:#F3F3F1; border-radius:14px; padding:10px 12px; font-weight:700; font-size:14.5px; box-shadow:inset 0 0 0 1.5px #E2E2DE; }
+  .upi span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .upi button { border:0; border-radius:99px; background:var(--dark); color:var(--yel); font-weight:700; font-size:12.5px; padding:8px 14px; cursor:pointer; }
+  /* tab bar */
+  .tabbar { position:fixed; left:14px; right:14px; bottom:max(14px, env(safe-area-inset-bottom)); z-index:5; display:flex; padding:6px; border-radius:99px;
+            background:linear-gradient(135deg, rgba(34,34,36,.85), rgba(16,16,18,.78)); border:1px solid rgba(255,255,255,.3);
+            -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+            box-shadow:0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+  .glass { position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px) / 3); border-radius:99px; pointer-events:none;
+           background:linear-gradient(160deg, rgba(255,214,70,.98), rgba(255,196,30,.85));
+           box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(255,255,255,.3);
+           transform:translateX(calc(var(--i, 0) * 100%)); transition:transform .5s cubic-bezier(.34,1.45,.5,1); }
+  .glass.go { animation:squish .5s ease; }
+  @keyframes squish { 0% { scale:1 1; } 35% { scale:1.16 .9; } 100% { scale:1 1; } }
+  .tabbar button { position:relative; z-index:1; flex:1; border:0; background:transparent; color:#f4f4f4; font-size:12.5px; font-weight:600; padding:9px 4px; border-radius:99px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:color .25s ease; }
+  .tabbar button span { font-size:19px; line-height:1; transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .tabbar button.on { color:#181819; font-weight:800; } .tabbar button.on span { transform:scale(1.18); }
+  .splash { position:fixed; inset:0; z-index:50; background:#FFD23F; display:flex; align-items:center; justify-content:center; transition:opacity .45s ease, visibility 0s linear .45s; }
+  .splash.hide { opacity:0; visibility:hidden; }
+  .splash img { width:150px; height:auto; animation:logoin .7s cubic-bezier(.22,.9,.3,1) both; }
+  @keyframes logoin { from { opacity:0; transform:translateX(-30px) scale(.9); } to { opacity:1; transform:none; } }
+  .toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translate(-50%, 24px); z-index:60; max-width:86%; background:var(--dark); color:#fff; padding:11px 18px; border-radius:99px; font-size:13.5px; font-weight:600; text-align:center; box-shadow:0 10px 26px rgba(0,0,0,.35); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .22s ease, transform .3s cubic-bezier(.22,.9,.3,1), visibility 0s linear .3s; }
+  .toast.show { opacity:1; visibility:visible; transform:translate(-50%, 0); transition:opacity .22s ease, transform .3s cubic-bezier(.22,.9,.3,1); }
+
+  .bk { border-radius:22px; padding:16px 18px; color:#fff; display:flex; align-items:center; gap:14px; box-shadow:0 10px 26px rgba(0,0,0,.25); }
+  .bk.open { background:var(--green); } .bk.closed { background:var(--red); }
+  .bk .tx { flex:1; min-width:0; } .bk .k { font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; opacity:.9; }
+  .bk .v { font-size:24px; font-weight:800; line-height:1.15; } .bk .n { font-size:12px; font-weight:600; opacity:.95; margin-top:2px; }
+  .bk button { border:0; border-radius:99px; background:#fff; color:var(--dark); font-weight:800; font-size:13px; padding:11px 15px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.2); transition:transform .12s ease; }
+  .bk button:active { transform:scale(.95); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .hero2 { background:var(--dark); border-radius:20px; padding:14px 16px; color:#fff; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+  .hero2 .k { font-size:11.5px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:#cfcfcf; } .hero2 .big { font-size:32px; font-weight:800; color:var(--yel); line-height:1.15; } .hero2 .sub { font-size:12px; color:#e6e6e6; font-weight:600; }
+  .drow { display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px solid #eee; }
+  .drow:last-child { border-bottom:0; } .drow .nm { flex:1; min-width:0; font-weight:700; font-size:14.5px; } .drow .nm small { display:block; font-size:12px; color:#555; font-weight:600; }
+  .tag { border-radius:99px; padding:4px 11px; font-size:12px; font-weight:800; background:#d9f7e3; color:#146c35; }
+  .tag.soon { background:#fdebc8; color:#8a5300; } .tag.over, .tag.limit { background:#fde2e0; color:#8a1f11; }
+  .mini { font-size:13px; font-weight:600; color:#444; padding:3px 0; } .mini b { color:var(--dark); }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><img src="logo.png" alt="HUBER"></div>
+<header>
+  <div class="brand"><img src="logo.png" alt="HUBER"></div>
+  <div class="pill" id="pill">⚙️ Admin</div>
+</header>
+
+<div class="view" id="v-home"></div>
+<div class="view" id="v-drv" hidden></div>
+<div class="view" id="v-rep" hidden></div>
+
+<nav class="tabbar" id="tabbar">
+  <div class="glass" id="glass"></div>
+  <button data-v="home" class="on"><span>🏠</span>Overview</button>
+  <button data-v="drv"><span>🏍️</span>Drivers</button>
+  <button data-v="rep"><span>📈</span>Reports</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var tg = window.Telegram && Telegram.WebApp;
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#181819"); tg.setBackgroundColor("#FFD23F"); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  function hap(k) { try { var h = tg && tg.HapticFeedback; if (!h) return; if (k === "ok") h.notificationOccurred("success"); else h.selectionChanged(); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function money(n) { return "₹" + (n || 0).toLocaleString("en-IN"); }
+
+  var snap = null, fromStore = false;
+  try {
+    var qd = new URLSearchParams(location.search).get("d");
+    if (!qd) { var saved = localStorage.getItem("huber_asnap"); if (saved) { qd = saved; fromStore = true; } }
+    if (qd) {
+      var bin = atob(qd.replace(/-/g, "+").replace(/_/g, "/")), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      snap = JSON.parse(new TextDecoder().decode(u8));
+      if (!fromStore) localStorage.setItem("huber_asnap", qd);
+    }
+  } catch (e) { snap = null; }
+  var NOSNAP = "<div class='empty' style='margin-top:20px'>Open this with the <b>📊 Admin Dashboard</b> button in the HUBER chat (admin mode).</div>";
+
+  function countUp(el, to, prefix) {
+    if (!el || !to || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var t0 = Date.now(), n = 0;
+    (function step() { var k = Math.min(1, (Date.now() - t0) / 700); if (++n > 60) k = 1; el.textContent = (prefix || "") + Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("en-IN"); if (k < 1) requestAnimationFrame(step); })();
+  }
+  function asof() { return "<div class='asof'>As of " + esc(snap.t) + (fromStore ? " (last time you opened it from the chat)" : "") + "</div>"; }
+
+  function renderHome() {
+    var v = $("v-home");
+    if (!snap) { v.innerHTML = NOSNAP; return; }
+    var t = snap.today, h = "";
+    h += "<div class='bk " + (snap.o ? "open" : "closed") + " pop' style='margin-top:12px'><div class='tx'><div class='k'>Bookings</div><div class='v'>" + (snap.o ? "🟢 OPEN" : "🔴 CLOSED") + "</div>" +
+         (!snap.o && snap.m ? "<div class='n'>" + esc(snap.m) + "</div>" : "") + "</div><button id='tog'>" + (snap.o ? "Close…" : "Open…") + "</button></div>";
+    h += "<div class='grid2'>" +
+         "<div class='hero2 pop' style='--i:1'><div class='k'>HUBER earned today</div><div class='big num' id='fee'>" + money(t[2]) + "</div><div class='sub'>from " + t[0] + " completed ride" + (t[0] === 1 ? "" : "s") + "</div></div>" +
+         "<div class='hero2 pop' style='--i:2'><div class='k'>Fares today</div><div class='big num' id='fares'>" + money(t[1]) + "</div><div class='sub'>" + t[5] + " booked in total</div></div></div>";
+    h += "<div class='grid3'><div class='st pop num' style='--i:3'><b>" + t[0] + "</b><span>completed</span></div><div class='st pop num' style='--i:4'><b>" + t[3] + "</b><span>cancelled</span></div><div class='st pop num' style='--i:5'><b>" + t[4] + "</b><span>expired / no-show</span></div></div>";
+    h += "<div class='card pop' style='--i:6'><h3>Right now</h3>";
+    h += "<div class='mini'>⏳ Waiting for a driver: <b>" + snap.wt + "</b> · 📅 Scheduled: <b>" + snap.sn + "</b></div>";
+    snap.l.forEach(function (r) { h += "<div class='mini'>🏍️ <b>" + esc(r[0]) + " → " + esc(r[1]) + "</b> · " + money(r[2]) + (r[3] ? " · " + esc(r[3]) : "") + "</div>"; });
+    snap.s.forEach(function (r) { h += "<div class='mini'>📅 " + esc(r[0]) + " → " + esc(r[1]) + " · <b>" + esc(r[2]) + "</b></div>"; });
+    if (!snap.l.length && !snap.s.length && !snap.wt) h += "<div class='mini'>Nothing live at the moment 😴</div>";
+    h += "</div>";
+    h += "<button class='btn pop' style='--i:7' id='refresh'>🔄 Refresh numbers</button>" + asof();
+    v.innerHTML = h;
+    countUp($("fee"), t[2], "₹"); countUp($("fares"), t[1], "₹");
+    $("tog").onclick = function () { send({ v: 1, action: "admin_bookings" }, this); };
+    $("refresh").onclick = function () { send({ v: 1, action: "admin_refresh" }, this); };
+  }
+
+  function renderDrv() {
+    var v = $("v-drv");
+    if (!snap) { v.innerHTML = NOSNAP; return; }
+    var h = "<div class='pagetitle'>🏍️ Drivers</div>";
+    h += "<div class='grid2' style='margin-top:0'><div class='hero2 pop'><div class='k'>Total owed to HUBER</div><div class='big num'>" + money(snap.ot) + "</div></div>" +
+         "<div class='hero2 pop' style='--i:1'><div class='k'>Drivers · Passengers</div><div class='big num'>" + snap.nd + " · " + snap.np + "</div></div></div>";
+    h += "<div class='card pop' style='--i:2'><h3>Most owed first" + (snap.nd > snap.d.length ? " (top " + snap.d.length + ")" : "") + "</h3>";
+    if (!snap.d.length) h += "<div class='mini'>No drivers yet.</div>";
+    var LB = { ok: "Clear", soon: "Pay today", over: "Overdue", limit: "Limit" };
+    snap.d.forEach(function (d) {
+      h += "<div class='drow'><div class='nm'>" + esc(d[0]) + "<small>" + d[1] + " ride" + (d[1] === 1 ? "" : "s") + " today</small></div><span class='tag " + d[3] + "'>" + (d[2] > 0 ? money(d[2]) : d[2] < 0 ? "+" + money(-d[2]) : "Clear") + (d[3] !== "ok" ? " · " + LB[d[3]] : "") + "</span></div>";
+    });
+    h += "</div><button class='btn pop' style='--i:3' id='dues'>💰 Record a payment (dues in chat)</button><button class='btn alt pop' style='--i:4' id='list'>🏍️ Full drivers list in chat</button>" + asof();
+    v.innerHTML = h;
+    $("dues").onclick = function () { send({ v: 1, action: "admin_dues" }, this); };
+    $("list").onclick = function () { send({ v: 1, action: "admin_drivers" }, this); };
+  }
+
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function renderRep() {
+    var v = $("v-rep");
+    if (!snap) { v.innerHTML = NOSNAP; return; }
+    var w = snap.w, max = 1, fees = 0, rides = 0, p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(snap.dt || "");
+    w.forEach(function (d) { max = Math.max(max, d[1]); fees += d[1]; rides += d[0]; });
+    var h = "<div class='pagetitle'>📈 Reports</div><div class='card pop'><h3>HUBER earnings, last 7 days</h3><div class='bars' id='bars'>";
+    w.forEach(function (d, i) {
+      var date = p ? new Date(+p[1], +p[2] - 1, +p[3] - (6 - i)) : null, last = i === 6;
+      h += "<div class='bar" + (last ? " today" : "") + "' data-i='" + i + "'><em id='bv" + i + "'></em><i style='height:" + Math.max(3, Math.round(d[1] / max * 100)) + "%;--i:" + i + "'></i><u>" + (last ? "Today" : date ? DAYS[date.getDay()] : "") + "</u></div>";
+    });
+    h += "</div><div class='wk'><span>Week <b class='num'>" + money(fees) + "</b></span><span>Rides <b class='num'>" + rides + "</b></span><span>Avg/day <b class='num'>" + money(Math.round(fees / 7)) + "</b></span></div></div>";
+    h += "<button class='btn pop' style='--i:1' id='rep'>📈 Daily report in chat</button><button class='btn alt pop' style='--i:2' id='panel'>⚙️ Admin panel in chat</button>" + asof();
+    v.innerHTML = h;
+    $("bars").onclick = function (e) {
+      var b = e.target.closest(".bar"); if (!b) return; hap();
+      Array.prototype.forEach.call($("bars").children, function (x, k) { x.classList.toggle("sel", x === b); $("bv" + k).textContent = x === b ? money(w[k][1]) : ""; });
+    };
+    $("bars").children[6].classList.add("sel"); $("bv6").textContent = money(w[6][1]);
+    $("rep").onclick = function () { send({ v: 1, action: "admin_report" }, this); };
+    $("panel").onclick = function () { send({ v: 1, action: "admin_panel" }, this); };
+  }
+
+  function openChatHint() {
+    var msg = "Open the HUBER chat and tap the 📊 Admin Dashboard button at the bottom to use this.";
+    var go = function () { if (snap && snap.b && tg && tg.openTelegramLink) tg.openTelegramLink("https://t.me/" + snap.b); };
+    if (tg && tg.showAlert) tg.showAlert(msg, go); else { alert(msg); go(); }
+  }
+  function send(payload, btn) {
+    if (!tg || !tg.sendData) { alert("Open this from the 📊 Admin Dashboard button in the HUBER bot chat."); return; }
+    if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) { openChatHint(); return; }
+    var old = btn.textContent; btn.disabled = true; btn.textContent = "Opening chat…"; hap();
+    tg.sendData(JSON.stringify(payload));
+    setTimeout(function () { btn.disabled = false; btn.textContent = old; openChatHint(); }, 3500);
+  }
+
+  var ORDER = ["home", "drv", "rep"], current = "home";
+  function showView(v) {
+    if (v === current) return;
+    var dir = ORDER.indexOf(v) > ORDER.indexOf(current) ? "inR" : "inL";
+    ORDER.forEach(function (x) { $("v-" + x).hidden = x !== v; });
+    var el = $("v-" + v); el.classList.remove("inR", "inL"); void el.offsetWidth; el.classList.add(dir);
+    Array.prototype.forEach.call($("tabbar").children, function (b) { if (b.dataset && b.dataset.v) b.classList.toggle("on", b.dataset.v === v); });
+    var g = $("glass"); g.style.setProperty("--i", ORDER.indexOf(v)); g.classList.remove("go"); void g.offsetWidth; g.classList.add("go");
+    current = v; window.scrollTo(0, 0);
+  }
+  $("tabbar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.v) { hap(); showView(b.dataset.v); } });
+  renderHome(); renderDrv(); renderRep();
+  setTimeout(function () { $("splash").classList.add("hide"); }, 800);
+})();
+</script>
+</body>
+</html>

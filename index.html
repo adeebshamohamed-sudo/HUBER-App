@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-var APP_VERSION = "20261210191044";
+var APP_VERSION = "20261210191559";
 (function () {     // the phone may hold an old copy of this page: ask for the newest version number and reload once if it differs
   try {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -224,6 +224,12 @@ var APP_VERSION = "20261210191044";
   .sec b { font-size:15px; font-weight:800; }
   .sec span { background:var(--yel); color:var(--dark); border-radius:99px; padding:2px 10px; font-size:12px; font-weight:700; }
   .grid { scroll-behavior:auto; }
+  .grid.still .pl { animation:none; }
+  .pl { position:relative; padding-left:28px; padding-right:34px; }
+  .pl .star { position:absolute; right:2px; top:50%; transform:translateY(-50%); width:34px; height:36px; display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; color:#8a8a85; cursor:pointer; transition:transform .15s ease, color .2s ease; }
+  .pl .star.on { color:#e0a100; }
+  .pl .star:active { transform:translateY(-50%) scale(1.35); }
+  .pl.sel .star { color:var(--yel); }
   .open i { animation:live 2s ease-out infinite; }
   .open.closed i { animation:none; }
   @keyframes live { 0% { box-shadow:0 0 0 0 rgba(34,197,94,.65); } 70%,100% { box-shadow:0 0 0 7px rgba(34,197,94,0); } }
@@ -366,7 +372,17 @@ var APP_VERSION = "20261210191044";
   var tabsData;
   function buildTabs() {
     var rc = load("huber_recent", []).filter(function (p) { return D.categories.some(function (c) { return c.places.indexOf(p) > -1; }); });
-    tabsData = (rc.length ? [{ title: "🕘 Recent", places: rc }] : []).concat([{ title: "⭐ Popular", places: D.popular }]).concat(D.categories);
+    var known = function (p) { return D.categories.some(function (c) { return c.places.indexOf(p) > -1; }); };
+    var sv = load("huber_saved", []).filter(known);
+    tabsData = (sv.length ? [{ title: "📌 Saved", places: sv }] : []).concat(rc.length ? [{ title: "🕘 Recent", places: rc }] : [])
+      .concat([{ title: "⭐ Popular", places: D.popular }]).concat(D.categories);
+  }
+  function isSaved(p) { return load("huber_saved", []).indexOf(p) > -1; }
+  function toggleSaved(p) {       // ☆ on a place tile pins it to the "Saved" group at the top of the picker
+    var sv = load("huber_saved", []), i = sv.indexOf(p);
+    if (i > -1) { sv.splice(i, 1); toast("Removed from saved", true); }
+    else { if (sv.length >= 8) { toast("You can save up to 8 places"); return; } sv.unshift(p); toast("📌 Saved " + p, true); }
+    save("huber_saved", sv);
   }
   buildTabs();
   function backSync() {           // Telegram's own Back button closes whichever sheet is open
@@ -416,11 +432,17 @@ var APP_VERSION = "20261210191044";
     }
   }
   $("grid").addEventListener("scroll", function () { if (!$("q").value) markTab(); });
-  function renderGrid() {
-    var q = $("q").value.trim().toLowerCase(), g = $("grid"); g.innerHTML = "";
+  function renderGrid(keep) {
+    var q = $("q").value.trim().toLowerCase(), g = $("grid"), st = g.scrollTop; g.innerHTML = "";
+    g.classList.toggle("still", keep === true);
     var other = picking === "from" ? state.to : state.from, n = 0;
     function addPlace(p) {
-      var b = document.createElement("button"); b.className = "pl" + (state[picking] === p ? " sel" : "") + (p === other ? " dis" : ""); b.textContent = p;
+      var b = document.createElement("button"); b.className = "pl" + (state[picking] === p ? " sel" : "") + (p === other ? " dis" : "");
+      var lab = document.createElement("span"); lab.textContent = p; b.appendChild(lab);
+      var star = document.createElement("span"); star.className = "star" + (isSaved(p) ? " on" : ""); star.textContent = isSaved(p) ? "★" : "☆";
+      star.setAttribute("role", "button"); star.setAttribute("aria-label", isSaved(p) ? "Remove from saved" : "Save this place");
+      star.onclick = function (e) { e.stopPropagation(); hap(); toggleSaved(p); buildTabs(); renderTabs(); renderGrid(true); };
+      b.appendChild(star);
       b.style.setProperty("--i", Math.min(n++, 12));
       b.onclick = function () { if (p === other) { toast("Pickup and drop-off can't be the same"); return; } choose(p, b); };
       g.appendChild(b);
@@ -436,7 +458,7 @@ var APP_VERSION = "20261210191044";
         t.places.forEach(addPlace);
       });
     }
-    g.scrollTop = 0; markTab();
+    g.scrollTop = keep === true ? st : 0; markTab();
   }
   function setTitle() {
     var t = $("ptitle"); t.textContent = picking === "from" ? "Pick your pickup" : "Pick your drop-off";
